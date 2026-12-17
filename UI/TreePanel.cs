@@ -94,6 +94,15 @@ public class TreePanel : UIElement
         string pointsLabel = Language.GetTextValue("Mods.RPGMod.UI.TreePoints");
         UIDraw.Text(sb, pointsLabel, new Vector2(r.Right - Pad - pw - 8 - Theme.MeasureWidth(pointsLabel, 0.9f), r.Y + Pad + 9), Color.White, 0.9f);
 
+        // Кнопка платного сброса: цена показывается в отдельном окне до подтверждения.
+        string resetLabel = Language.GetTextValue("Mods.RPGMod.UI.ResetButton");
+        int resetW = (int)Theme.MeasureWidth(resetLabel, 0.85f) + 24;
+        var resetRect = new Rectangle(r.X + Pad, r.Y + Pad + 30, resetW, 32);
+        bool resetHover = resetRect.Contains(Main.MouseScreen.ToPoint());
+        UIDraw.RoundedRect(sb, resetRect, Theme.DarkSlotBack, resetHover ? Theme.Accent : Theme.DarkSlotBorder, 2, radius: 8);
+        UIDraw.TextCentered(sb, resetLabel, resetRect.Center, resetHover ? Theme.Accent : Theme.TextSecondary, 0.85f);
+        clickables.Add((resetRect, () => CharacterUISystem.OpenResetWindow(ResetPricing.ResetScope.Full)));
+
         var area = new Rectangle(r.X + Pad, r.Y + AreaTop, AreaW, AreaH);
         var aside = new Rectangle(area.Right + 24, r.Y + 70, r.Right - Pad - (area.Right + 24), r.Bottom - Pad - (r.Y + 70));
         UIDraw.RoundedRect(sb, aside, new Color(30, 36, 100) * 0.85f, Theme.SlotBorder, 2, radius: 8);

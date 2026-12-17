@@ -1,11 +1,15 @@
-using RPGMod.Common.Players;
+using RPGMod.Common.Systems;
 using Terraria;
 using Terraria.ID;
-using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace RPGMod.Content.Items;
 
+/// <summary>
+/// Сброс очков статов. Раньше предмет крафтился и сбрасывал статы бесплатно;
+/// теперь сброс платный и выполняется через окно персонажа, поэтому предмет
+/// остаётся только для старых сохранений и открывает ту же услугу.
+/// </summary>
 public class StatResetItem : ModItem
 {
     public override void SetDefaults()
@@ -13,7 +17,7 @@ public class StatResetItem : ModItem
         Item.width = 32;
         Item.height = 32;
         Item.maxStack = Item.CommonMaxStack;
-        Item.consumable = true;
+        Item.consumable = false;
         Item.useStyle = ItemUseStyleID.DrinkLiquid;
         Item.useTime = Item.useAnimation = 30;
         Item.UseSound = SoundID.Item3;
@@ -24,12 +28,9 @@ public class StatResetItem : ModItem
     {
         if (player.whoAmI == Main.myPlayer)
         {
-            player.GetModPlayer<RPGPlayer>().ResetStats();
-            Main.NewText(Language.GetTextValue("Mods.RPGMod.Awakening2.StatsReset"));
+            // Открываем окно сброса: цена показывается до подтверждения.
+            UI.CharacterUISystem.OpenResetWindow(ResetPricing.ResetScope.Stats);
         }
         return true;
     }
-
-    public override void AddRecipes() => CreateRecipe().AddIngredient(ItemID.Wood)
-        .AddIngredient(ItemID.FallenStar).AddTile(TileID.WorkBenches).Register();
 }

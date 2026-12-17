@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using RPGMod.Common.Config;
+using RPGMod.Common.Systems;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -46,8 +47,29 @@ public class CharacterUISystem : ModSystem
 
     private UserInterface ui;
     private CharacterWindow window;
+    private ResetWindow resetWindow;
 
     public static bool Visible => ModContent.GetInstance<CharacterUISystem>().ui?.CurrentState != null;
+
+    /// <summary>Открывает окно платного сброса поверх окна персонажа.</summary>
+    public static void OpenResetWindow(ResetPricing.ResetScope scope)
+    {
+        var sys = ModContent.GetInstance<CharacterUISystem>();
+        if (sys.ui == null || sys.resetWindow == null)
+            return;
+        sys.resetWindow.Open(scope);
+        sys.ui.SetState(sys.resetWindow);
+    }
+
+    /// <summary>Возвращает игрока из окна сброса в окно персонажа.</summary>
+    public static void CloseResetWindow()
+    {
+        var sys = ModContent.GetInstance<CharacterUISystem>();
+        if (sys.ui == null)
+            return;
+        sys.resetWindow?.Close();
+        sys.ui.SetState(sys.window);
+    }
 
     public override void Load()
     {
@@ -63,6 +85,8 @@ public class CharacterUISystem : ModSystem
         ui = new UserInterface();
         window = new CharacterWindow();
         window.Activate();
+        resetWindow = new ResetWindow();
+        resetWindow.Activate();
     }
 
     public override void Unload()
@@ -70,6 +94,7 @@ public class CharacterUISystem : ModSystem
         ToggleKey = null;
         ui = null;
         window = null;
+        resetWindow = null;
         Icons.Clear();
     }
 

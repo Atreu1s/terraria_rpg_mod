@@ -518,6 +518,26 @@ UI: {
 	StatBreakdown: "{0} от класса + {1} вложено"
 	StatHint: Shift+клик: +5 · Ctrl+клик: все очки
 	TreeTitleNoClass: Древо навыков
+	ResetButton: Сбросить древо
+	ResetTitle: Сброс
+	ResetScope: {
+		Full: Полный сброс (класс и все узлы)
+		TierTwoThree: Сбросить тиры II и III
+		TierThree: Сбросить только тир III
+		Stats: Сбросить очки статов
+	}
+
+	ResetPrice: "Цена: {0}"
+	ResetFree: Бесплатно
+	ResetWaiting: Запрашиваем цену у сервера...
+	ResetConfirm: Сбросить
+	ResetCancel: Отмена
+	ResetCoins: "{0} зол. {1} сер. {2} мед."
+	ResetDenied: {
+		NotEnoughMoney: Недостаточно монет
+		Duplicate: Этот запрос уже обработан
+		InvalidScope: Неизвестный вариант сброса
+	}
 }
 
 Classes: {

@@ -518,6 +518,26 @@ UI: {
 	StatBreakdown: "{0} from class + {1} invested"
 	StatHint: Shift+click: +5 · Ctrl+click: all points
 	TreeTitleNoClass: Skill tree
+	ResetButton: Reset tree
+	ResetTitle: Reset
+	ResetScope: {
+		Full: Full reset (class and all nodes)
+		TierTwoThree: Reset tiers II and III
+		TierThree: Reset tier III only
+		Stats: Reset stat points
+	}
+
+	ResetPrice: "Price: {0}"
+	ResetFree: Free
+	ResetWaiting: Asking the server for the price...
+	ResetConfirm: Reset
+	ResetCancel: Cancel
+	ResetCoins: "{0} gold {1} silver {2} copper"
+	ResetDenied: {
+		NotEnoughMoney: Not enough coins
+		Duplicate: This request was already processed
+		InvalidScope: Unknown reset option
+	}
 }
 
 Classes: {

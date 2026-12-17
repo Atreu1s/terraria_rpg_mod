@@ -444,6 +444,30 @@ public class RPGConfig : ModConfig
     [DefaultValue(1f)]
     public float AssassinAwakeningDamage { get; set; } = 1f;
 
+    // ---------- Сброс дерева и статов ----------
+    [Header("Reset")]
+
+    // Базовая цена сброса = ResetPriceBase * level^ResetPriceExponent.
+    [Range(0f, 1000f)]
+    [Increment(5f)]
+    [DefaultValue(30f)]
+    public float ResetPriceBase { get; set; } = 30f;
+
+    [Range(0.5f, 4f)]
+    [Increment(0.05f)]
+    [DefaultValue(2.5f)]
+    public float ResetPriceExponent { get; set; } = 2.5f;
+
+    // Общий множитель цены: 0 — сброс бесплатный.
+    [Range(0f, 5f)]
+    [Increment(0.05f)]
+    [DefaultValue(1f)]
+    public float ResetPriceMultiplier { get; set; } = 1f;
+
+    // Первый сброс после открытия нового тира — бесплатный.
+    [DefaultValue(true)]
+    public bool FreeFirstResetPerTier { get; set; } = true;
+
     // ---------- Отладка ----------
     [Header("Debug")]
 

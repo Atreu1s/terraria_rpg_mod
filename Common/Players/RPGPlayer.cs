@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using RPGMod.Common.Data;
+using RPGMod.Common.Systems;
 using RPGMod.UI;
 using RPGMod.Common.Systems;
 using Terraria;
@@ -32,6 +33,12 @@ public class RPGPlayer : ModPlayer
     public HashSet<string> Picked = new();
     public bool Awakened;
     public bool PendingStoneRefund;
+    /// <summary>
+    /// Сколько открытых тиров уже «израсходовали» бесплатный сброс.
+    /// Бесплатный сброс положен после открытия каждого нового тира:
+    /// если открытых тиров больше этого числа, следующий сброс бесплатный.
+    /// </summary>
+    public int FreeResetTier;
 
     public long XPToNext => StatMath.XPToNext(Level);
 
@@ -45,6 +52,7 @@ public class RPGPlayer : ModPlayer
         Picked = new HashSet<string>();
         Awakened = false;
         PendingStoneRefund = false;
+        FreeResetTier = 0;
     }
 
     // ---------------- Статы ----------------
@@ -262,22 +270,70 @@ public class RPGPlayer : ModPlayer
     public void ResetStats() => Array.Clear(Invested);
 
     /// <summary>
-    /// «Сброс древа»: класс, узлы и пробуждение. True — вернуть загруженный Камень сейчас;
-    /// если контент недоступен, сохраняем PendingStoneRefund до следующего входа с Calamity.
+    /// «Сброс древа» с выбором глубины:
+    /// Full — класс, все узлы и пробуждение;
+    /// TierTwoThree — узлы тиров II и III (класс и тир I остаются);
+    /// TierThree — только узлы тира III (класс и тиры I–II остаются).
+    /// True — вернуть загруженный Камень сейчас; если контент недоступен,
+    /// сохраняем PendingStoneRefund до следующего входа с Calamity.
     /// </summary>
-    public bool ResetTree()
+    public bool ResetTree(ResetScope scope)
     {
         bool wasAwakened = Awakened;
-        ClassId = ClassIds.None;
-        Picked.Clear();
-        Awakened = false;
-        if (wasAwakened && (!CalamityCompat.AwakeningAvailable
+        switch (scope)
+        {
+            case ResetScope.Full:
+                ClassId = ClassIds.None;
+                Picked.Clear();
+                Awakened = false;
+                break;
+
+            case ResetScope.TierTwoThree:
+                RemoveNodesFromTier(2);
+                break;
+
+            case ResetScope.TierThree:
+                RemoveNodesFromTier(3);
+                break;
+        }
+
+        // Пробуждение требует узел тира III: если узлы III сняты, пробуждение тоже.
+        if (scope != ResetScope.Full && wasAwakened && !HasTierThreeNode())
+            Awakened = false;
+
+        // Пробуждение было и теперь снято — Камень возвращается без доплаты.
+        bool refundStone = wasAwakened && !Awakened;
+        if (refundStone
+            && (!CalamityCompat.AwakeningAvailable
             || !ModContent.TryFind<ModItem>("RPGMod/AwakeningStone", out _)))
         {
+            // Камень сейчас недоступен: выдадим его при следующем входе с Calamity.
             PendingStoneRefund = true;
             return false;
         }
-        return wasAwakened;
+        return refundStone;
+    }
+
+    /// <summary>Удаляет выбранные узлы указанного тира и выше. Корневой узел класса не трогаем.</summary>
+    private void RemoveNodesFromTier(int tier)
+    {
+        if (ClassId == ClassIds.None || !SkillTree.ByClass.TryGetValue(ClassId, out SkillNode[] nodes))
+            return;
+
+        foreach (SkillNode node in nodes)
+            if (node.Tier >= tier)
+                Picked.Remove(node.Id);
+    }
+
+    /// <summary>Выбран ли сейчас узел тира III (для него возможно пробуждение).</summary>
+    public bool HasTierThreeNode()
+    {
+        if (ClassId == ClassIds.None || !SkillTree.ByClass.TryGetValue(ClassId, out SkillNode[] nodes))
+            return false;
+        foreach (SkillNode node in nodes)
+            if (node.Tier == 3 && Picked.Contains(node.Id))
+                return true;
+        return false;
     }
 
     /// <summary>Полный сброс прогресса (отладка /rpg reset).</summary>
@@ -303,6 +359,7 @@ public class RPGPlayer : ModPlayer
         tag["picked"] = Picked.ToList();
         tag["awakened"] = Awakened;
         tag["pendingStoneRefund"] = PendingStoneRefund;
+        tag["freeResetTier"] = FreeResetTier;
     }
 
     public override void LoadData(TagCompound tag)
@@ -343,6 +400,9 @@ public class RPGPlayer : ModPlayer
 
         Awakened = tag.GetBool("awakened");
         PendingStoneRefund = tag.GetBool("pendingStoneRefund");
+        // Старые сохранения ключа не содержат: 0 означает, что бесплатный сброс
+        // за первый открытый тир ещё не использован.
+        FreeResetTier = Math.Max(0, tag.GetInt("freeResetTier"));
         if (!CalamityCompat.RogueAvailable) Invested[(int)Stat.Cunning] = 0; // Free points are derived from the remaining investments.
     }
 
@@ -370,6 +430,8 @@ public class RPGPlayer : ModPlayer
             w.Write(id);
         w.Write(Awakened);
         w.Write(PendingStoneRefund);
+        // Новые поля добавляются только в конец: старый порядок полей ломает синхронизацию.
+        w.Write(FreeResetTier);
     }
 
     public void ReceiveSync(BinaryReader r)
@@ -385,6 +447,7 @@ public class RPGPlayer : ModPlayer
             Picked.Add(r.ReadString());
         Awakened = r.ReadBoolean();
         PendingStoneRefund = r.ReadBoolean();
+        FreeResetTier = r.ReadInt32();
     }
 
     /// <summary>Снимок состояния для сравнения в SendClientChanges (как prevProps в React).</summary>
@@ -398,6 +461,7 @@ public class RPGPlayer : ModPlayer
         clone.Picked = new HashSet<string>(Picked);
         clone.Awakened = Awakened;
         clone.PendingStoneRefund = PendingStoneRefund;
+        clone.FreeResetTier = FreeResetTier;
     }
 
     public override void SendClientChanges(ModPlayer clientPlayer)
@@ -409,7 +473,8 @@ public class RPGPlayer : ModPlayer
             || !old.Invested.SequenceEqual(Invested)
             || !old.Picked.SetEquals(Picked)
             || old.Awakened != Awakened
-            || old.PendingStoneRefund != PendingStoneRefund;
+            || old.PendingStoneRefund != PendingStoneRefund
+            || old.FreeResetTier != FreeResetTier;
 
         if (changed)
             SyncPlayer(toWho: -1, fromWho: Main.myPlayer, newPlayer: false);

@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using RPGMod.Common.Players;
 using RPGMod.Common.Systems;
 using Terraria;
 using Terraria.ID;
@@ -8,6 +6,11 @@ using Terraria.ModLoader;
 
 namespace RPGMod.Content.Items;
 
+/// <summary>
+/// Сброс древа. Раньше предмет крафтился и сбрасывал дерево бесплатно; теперь
+/// сброс платный и выполняется через окно персонажа, поэтому предмет остаётся
+/// только для старых сохранений и открывает ту же услугу.
+/// </summary>
 public class TreeResetItem : ModItem
 {
     public override void SetDefaults()
@@ -15,7 +18,7 @@ public class TreeResetItem : ModItem
         Item.width = 32;
         Item.height = 32;
         Item.maxStack = Item.CommonMaxStack;
-        Item.consumable = true;
+        Item.consumable = false;
         Item.useStyle = ItemUseStyleID.DrinkLiquid;
         Item.useTime = Item.useAnimation = 30;
         Item.UseSound = SoundID.Item3;
@@ -26,23 +29,16 @@ public class TreeResetItem : ModItem
     {
         if (player.whoAmI == Main.myPlayer)
         {
-            bool refund = player.GetModPlayer<RPGPlayer>().ResetTree();
-            if (refund && CalamityCompat.AwakeningAvailable
-                && ModContent.TryFind<ModItem>("RPGMod/AwakeningStone", out var stone))
-                player.QuickSpawnItem(player.GetSource_ItemUse(Item), stone.Type);
-            Main.NewText(Language.GetTextValue(refund ? "Mods.RPGMod.Awakening2.TreeResetRefund" : "Mods.RPGMod.Awakening2.TreeReset"));
+            // Открываем окно сброса: цена показывается до подтверждения.
+            UI.CharacterUISystem.OpenResetWindow(ResetPricing.ResetScope.Full);
         }
         return true;
     }
 
-    public override void ModifyTooltips(List<TooltipLine> tooltips)
+    public override void ModifyTooltips(System.Collections.Generic.List<TooltipLine> tooltips)
     {
-        if (!CalamityCompat.AwakeningAvailable)
-            foreach (var line in tooltips)
-                if (line.Mod == "Terraria" && line.Name == "Tooltip0")
-                    line.Text = Language.GetTextValue("Mods.RPGMod.UI.TreeResetVanillaTooltip");
+        foreach (var line in tooltips)
+            if (line.Mod == "Terraria" && line.Name == "Tooltip0")
+                line.Text = Language.GetTextValue("Mods.RPGMod.UI.TreeResetVanillaTooltip");
     }
-
-    public override void AddRecipes() => CreateRecipe().AddIngredient(ItemID.Wood)
-        .AddIngredient(ItemID.FallenStar, 2).AddTile(TileID.WorkBenches).Register();
 }
