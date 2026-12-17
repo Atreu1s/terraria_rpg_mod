@@ -1,6 +1,23 @@
+# Сборка .NET / tModLoader
 bin/
 obj/
-.vs/
 *.user
+
+# IDE
+.vs/
+.idea/
+.vscode/
+
+# Node
+node_modules/
+npm-debug.log*
+.npm-cache/
+
+# Инструменты
 tools/icons/node_modules/
 tools/icons/_raw/
+
+# Артефакты сборки
+*.tmod
+*.dll
+*.pdb
