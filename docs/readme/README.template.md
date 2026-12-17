@@ -134,10 +134,18 @@ Rogue daggers created by Lord of Shadows or Ricochet do not feed the awakening c
 
 | Icon | Item | Source | Effect |
 | :---: | --- | --- | --- |
-| <img src="Content/Items/StatResetItem.png" width="32" alt="Stat Reset"/> | **Stat Reset** | 1 Wood + 1 Fallen Star at a Work Bench | Refunds manually allocated stat points. |
-| <img src="Content/Items/TreeResetItem.png" width="32" alt="Tree Reset"/> | **Tree Reset** | 1 Wood + 2 Fallen Stars at a Work Bench | Resets the class, selected skills, and awakening. Returns the Awakening Stone immediately if Calamity is loaded, or on the next entry with Calamity. |
+| <img src="Content/Items/StatResetItem.png" width="32" alt="Stat Reset"/> | **Stat Reset** | Paid service in the character window | Refunds manually allocated stat points. |
+| <img src="Content/Items/TreeResetItem.png" width="32" alt="Tree Reset"/> | **Tree Reset** | Paid service in the character window | Resets the class, selected skills, and awakening. Returns the Awakening Stone immediately if Calamity is loaded, or on the next entry with Calamity. |
 | <img src="Content/Items/AwakeningEssence.png" width="32" alt="Awakening Essence"/> | **Awakening Essence** | Personal drop from eligible Calamity bosses | Material for the Awakening Stone. |
 | <img src="Content/Items/AwakeningStone.png" width="32" alt="Awakening Stone"/> | **Awakening Stone** | Ancient Manipulator recipe above | Awakens the selected class. |
+
+Resetting the skill tree and resetting stat points are paid services. The window shows the price before you confirm it, and the price grows with the character level:
+
+```text
+Reset price = 30 × level^2.5 × server multiplier × scope
+```
+
+The scope multiplier is 1.0 for a full reset, 0.7 for tiers II and III, 0.4 for tier III only, and 0.25 for stat points. The first reset after you unlock a new skill tree tier is free. A server multiplier of 0 makes every reset free.
 
 ## Installation
 
@@ -152,6 +160,44 @@ Rogue daggers created by Lord of Shadows or Ricochet do not feed the awakening c
 4. Open your inventory and select **Status** to see the character panel. The optional **Character window** keybind can be set in Controls.
 
 The server config controls XP, stat scaling, unlock levels, and Rogue balance. Client options cover the character UI and HUD.
+
+## Compatibility
+
+| Requirement | Version |
+| --- | --- |
+| Terraria | 1.4.4 |
+| tModLoader | 1.4.4 (stable) |
+| Runtime | .NET 8 |
+| Calamity Mod | Optional, any recent 1.4.4 version. Required for Rogue, Cunning, and class awakening |
+
+The mod is a soft dependency on Calamity: it loads and plays without it, and the Rogue class, the Cunning stat, and class awakenings stay unavailable until Calamity is enabled. Characters saved with Calamity keep their Rogue tree; points spent on Cunning return to the unspent pool while Calamity is disabled.
+
+## FAQ
+
+**Do I need Calamity Mod?**
+No. Without it you get four classes, six stats, and 60 skill nodes. Calamity adds Rogue, Cunning, 15 more nodes, and class awakenings.
+
+**Can I change my class?**
+Yes. A paid tree reset returns your class, your skill nodes, and your awakening, and lets you pick another class. The window shows the price before you confirm, and the first reset after unlocking a new tier is free. The Awakening Stone is returned, immediately with Calamity loaded or on your next entry with Calamity otherwise.
+
+**How do I get more stat points?**
+Each level grants one free stat point, and your class adds automatic growth on top of that. Stat points you have not assigned can be refunded with a stat reset.
+
+**Why is leveling slow?**
+The experience curve is `300 × level^2.5`, with no cap. The intent is that level 25 lines up with the Wall of Flesh, 50 with the mechanical bosses, and 75 with the Moon Lord. The curve base and the level-difference, event, and server multipliers are all in the server config.
+
+**Does the mod work in multiplayer?**
+Yes. The server calculates experience and sends it to the players involved, and character progress is stored per character. Install the mod on the server and on every client.
+
+**Where do I report a bug?**
+Use the bug report issue form. Include the mod version, tModLoader version, Calamity version, the list of other mods, and the client log file.
+
+## Known issues
+
+- Class awakenings and the Rogue class require Calamity Mod. Without it, the awakening slot, the awakening items, and their effects are absent entirely.
+- Resetting an awakened tree without Calamity defers the Awakening Stone refund until the character next enters a world with Calamity.
+- The Awakening Stone recipe requires essences from three different bosses, so a boss that is currently unavailable blocks the recipe.
+- The experience curve was tuned on a single test run. The pacing from level 75 onward is not verified yet.
 
 ## Debug commands
 
@@ -172,6 +218,13 @@ Enable **Debug commands** in the server-side mod config before using these in ch
 - `Content/`, `UI/`, and `Assets/` contain in-game items, projectiles, screens, and sprites.
 - `Localization/` contains the English and Russian game text.
 - The [game design](docs/DESIGN.md), [2.0 design](docs/v2/DESIGN_V2.md), [UI specification](docs/UI_SPEC.md), and [3.0 roadmap](docs/ROADMAP_V3.md) contain the design details.
+- The [architecture overview](docs/ARCHITECTURE.md), [balance reference](docs/BALANCE.md), [save format](docs/SAVE_FORMAT.md), [development guide](docs/DEVELOPMENT.md), [testing guide](docs/TESTING.md), [localization guide](docs/LOCALIZATION.md), and [release checklist](docs/RELEASE.md) describe the shipped code.
 - To regenerate this README and its illustrations, run `npm ci --prefix tools/icons` and `node docs/readme/build.js` from the repository root. The skill and awakening tables use the English game localization and the skill registry.
+
+## License
+
+This mod is licensed under the terms in [LICENSE](LICENSE).
+
+This is an unofficial fan mod. It is not affiliated with, endorsed by, or associated with Re-Logic or the developers of Terraria, and it is not affiliated with or endorsed by the developers of Calamity Mod.
 
 Built by [Atreu1s](https://github.com/Atreu1s) with Claude Code and Codex.
