@@ -1,0 +1,137 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: 'Run the C# build job (requires a self-hosted runner with tModLoader installed)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  localization:
+    name: Localization parity (EN/RU)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: tools/ci/package-lock.json
+
+      # tools/task-a-validation/validate-localization.ps1 needs the Hjson.dll of an
+      # installed tModLoader, which does not exist on a GitHub-hosted runner.
+      # tools/ci/check-localization.js runs the same checks (valid HJSON, 75 nodes,
+      # 7 stats, the rogue awakening keys, identical EN/RU leaf key sets) with the
+      # reference JavaScript HJSON implementation from npm ("hjson", pinned in
+      # tools/ci/package-lock.json).
+      - name: Install the HJSON parser
+        run: npm ci --prefix tools/ci --no-audit --no-fund
+
+      - name: Validate en-US and ru-RU localization files
+        run: node tools/ci/check-localization.js
+
+  icons:
+    name: Icon set
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: tools/icons/package-lock.json
+
+      - name: Install the icon tooling dependencies
+        run: npm ci --prefix tools/icons --no-audit --no-fund
+
+      - name: Validate every icon of docs/icons.json
+        run: node tools/icons/check.js
+
+      # tools/icons/check-v2.js additionally verifies the 512x512 raw sources in
+      # tools/icons/_raw/, and that folder is listed in .gitignore, so it is missing
+      # in a fresh clone. tools/ci/check-icons-v2.js runs the same manifest, group
+      # and baseline hash checks without the gitignored raw sources.
+      - name: Validate the v2 icon set and the v1 baseline
+        run: |
+          if [ -d tools/icons/_raw ]; then
+            node tools/icons/check-v2.js
+          else
+            node tools/ci/check-icons-v2.js
+          fi
+
+  readme:
+    name: README is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: tools/icons/package-lock.json
+
+      # docs/readme/build.js generates README.md and the PNG illustrations in
+      # docs/readme/ from docs/readme/README.template.md and docs/icons.json.
+      # It uses the pngjs package of tools/icons, so that one is installed here.
+      - name: Install the README generator dependencies
+        run: npm ci --prefix tools/icons --no-audit --no-fund
+
+      - name: Regenerate README.md and the illustrations
+        run: node docs/readme/build.js
+
+      - name: Fail when the generated files differ from the committed ones
+        run: |
+          git diff --exit-code -- ':(glob)README*.md' docs/readme/
+          untracked="$(git ls-files --others --exclude-standard -- ':(glob)README*.md' docs/readme/)"
+          if [ -n "$untracked" ]; then
+            echo "::error::Generated files are not tracked by git:"
+            echo "$untracked"
+            exit 1
+          fi
+
+  build:
+    name: C# build (optional)
+    # The mod compiles against tModLoader.targets and the Terraria assemblies.
+    # Those files are not redistributable, so this job can only run on a
+    # self-hosted runner that has tModLoader installed. It is opt-in: trigger
+    # the workflow manually ("Run workflow") and enable the "build" input.
+    #
+    # The runner must check the repository out into <tModLoader>/ModSources/RPGMod,
+    # because RPGMod.csproj imports ..\tModLoader.targets.
+    #
+    # Local alternative, no runner needed:
+    #   dotnet build RPGMod.csproj -c Release   (needs tModLoader.targets next to the mod folder)
+    #   or in game: Workshop -> Develop Mods -> Build + Reload
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build == true }}
+    runs-on: [self-hosted, windows]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Check the tModLoader build environment
+        shell: pwsh
+        run: |
+          $targets = Join-Path $env:GITHUB_WORKSPACE '..\tModLoader.targets'
+          if (-not (Test-Path $targets)) {
+            Write-Error "tModLoader.targets not found at $targets. Check the repository out into <tModLoader>/ModSources/RPGMod on the runner."
+            exit 1
+          }
+
+      - name: Build the mod
+        run: dotnet build RPGMod.csproj -c Release

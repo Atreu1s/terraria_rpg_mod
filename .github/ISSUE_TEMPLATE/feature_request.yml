@@ -1,0 +1,95 @@
+name: Feature request
+description: Suggest a new mechanic, quality-of-life change or translation improvement
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The mod's mechanics are documented in `docs/DESIGN.md`, and the repository owner reviews
+        every proposal before it is implemented. Please check the existing issues first — a
+        similar idea may already be under discussion.
+
+  - type: input
+    id: summary
+    attributes:
+      label: Idea
+      description: A short title for the proposal, in one sentence.
+      placeholder: "Add a passive that increases the XP gain of bosses"
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem does this solve? Why is the current behavior not enough?
+      placeholder: |
+        Today boss XP is fixed by the boss level table, so ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: "Describe the mechanic in detail: where it fits (class, stat, skill tree, item), what it changes, and how it interacts with the existing systems."
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other ways to solve the same problem, and why they are worse or better.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: target-version
+    attributes:
+      label: Which version should this target?
+      description: |
+        2.x keeps the current skill tree and save format. 3.0 is the next major version and may
+        change the save format or the skill tree layout.
+      options:
+        - "2.x (current version)"
+        - "3.0 (next major version)"
+        - "Not sure"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: calamity
+    attributes:
+      label: Does it require Calamity Mod?
+      options:
+        - "No"
+        - "Yes"
+        - "Not sure"
+    validations:
+      required: true
+
+  - type: textarea
+    id: localization
+    attributes:
+      label: Localization
+      description: Which languages would the new text need? (English and Russian are always required.)
+      placeholder: "English and Russian"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues and this was not proposed yet.
+          required: true
+        - label: I read the FAQ and the relevant part of `docs/DESIGN.md`.
+          required: true
+        - label: This is an idea or question, not a bug report (bugs use the bug report form).
+          required: false
+        - label: I am willing to implement this myself in a pull request.
+          required: false

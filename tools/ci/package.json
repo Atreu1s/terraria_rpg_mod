@@ -1,0 +1,13 @@
+{
+  "name": "rpgmod-ci",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Dependency-free-ish CI helpers for the Terraria RPG Mod repository",
+  "scripts": {
+    "localization": "node check-localization.js",
+    "icons-v2": "node check-icons-v2.js"
+  },
+  "dependencies": {
+    "hjson": "3.2.2"
+  }
+}
