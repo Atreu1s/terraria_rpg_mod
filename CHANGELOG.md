@@ -36,8 +36,8 @@ design documents; see [docs/dev-notes/](docs/dev-notes/) for the original report
   block.
 
 ### Added
-- MIT license, with a note that the mod is unofficial and is not affiliated
-  with Re-Logic or the developers of Calamity Mod.
+- MIT license, with a note in `NOTICE.md` that the mod is unofficial and is not
+  affiliated with Re-Logic or the developers of Calamity Mod.
 
 ## [2.0.0] - 2026-11-21
 

@@ -225,7 +225,7 @@ Enable **Debug commands** in the server-side mod config before using these in ch
 
 This mod is licensed under the terms in [LICENSE](LICENSE).
 
-This is an unofficial fan mod. It is not affiliated with, endorsed by, or associated with Re-Logic or the developers of Terraria, and it is not affiliated with or endorsed by the developers of Calamity Mod.
+This is an unofficial fan mod. It is not affiliated with, endorsed by, or associated with Re-Logic or the developers of Terraria, and it is not affiliated with or endorsed by the developers of Calamity Mod. See [NOTICE.md](NOTICE.md).
 
 ## Security and conduct
 

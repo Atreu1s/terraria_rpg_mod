@@ -50,4 +50,4 @@ issue for a security problem.
 
 See [LICENSE](LICENSE). This is an unofficial fan mod; it is not affiliated
 with Re-Logic or the developers of Terraria, and not affiliated with the
-developers of Calamity Mod.
+developers of Calamity Mod. See [NOTICE.md](NOTICE.md).
