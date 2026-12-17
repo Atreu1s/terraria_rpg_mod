@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Bug report
+    url: https://github.com/Atreu1s/terraria_rpg_mod/issues/new?labels=bug&template=bug_report.yml
+    about: Report a problem with the mod. Include the mod, tModLoader and Calamity versions.
+  - name: Feature request
+    url: https://github.com/Atreu1s/terraria_rpg_mod/issues/new?labels=enhancement&template=feature_request.yml
+    about: Suggest a new mechanic or a change to an existing one.
+  - name: Security report
+    url: https://github.com/Atreu1s/terraria_rpg_mod/security/advisories/new
+    about: Report a vulnerability privately. Please do not open a public issue for it.
+  - name: Question or discussion
+    url: https://github.com/Atreu1s/terraria_rpg_mod/discussions
+    about: Ask a question or discuss ideas that are not bugs or feature requests.

@@ -24,6 +24,17 @@ Open a bug report using the [bug report form](.github/ISSUE_TEMPLATE/bug_report.
 
 Reproductions on a fresh character are the most useful: saved characters carry level, class and node state that changes the behavior of every mechanic.
 
+## Reporting security issues
+
+Do not open a public issue for a vulnerability. Use GitHub's private
+vulnerability reporting from the **Security** tab of the repository, or write
+to `atreu1s@mail.ru` with the subject line "Security report". The policy
+with the supported versions and the response process is in
+[SECURITY.md](.github/SECURITY.md).
+
+Everyone taking part in the project is expected to follow the
+[Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Suggesting features
 
 Use the [feature request form](.github/ISSUE_TEMPLATE/feature_request.yml). Explain the problem first, then the idea, then how you expect it to behave. Mention whether it affects version 2.x behavior or is meant for 3.0, and list alternatives you have considered.

@@ -346,4 +346,8 @@ This mod is licensed under the terms in [LICENSE](LICENSE).
 
 This is an unofficial fan mod. It is not affiliated with, endorsed by, or associated with Re-Logic or the developers of Terraria, and it is not affiliated with or endorsed by the developers of Calamity Mod.
 
+## Security and conduct
+
+Report vulnerabilities privately as described in [SECURITY.md](.github/SECURITY.md). Everyone participating in the project is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 Built by [Atreu1s](https://github.com/Atreu1s) with Claude Code and Codex.
